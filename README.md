@@ -25,7 +25,7 @@ By **Aman Bele** ([@onenonlyaman](https://github.com/onenonlyaman)) · MIT Licen
 ## Features
 
 - **Non-Persistent Desktop Overlay**: Draws onto a click-through child window inside `WorkerW` behind the desktop icons. Never touches your Windows wallpaper, fit mode, slideshow, or Spotlight—disappears immediately when disabled, uninstalled, or when Explorer exits.
-- **100% Offline & Zero Disk Writes**: Renders per-monitor native-resolution bitmaps in memory via Direct2D, DirectWrite, and WIC, with zero network calls, zero PNG writes to disk, and zero internal symbol hooks or PDB downloads.
+- **100% Offline & Lightweight**: Renders per-monitor native-resolution bitmaps in memory via Direct2D, DirectWrite, and WIC, with zero network calls, zero wallpaper PNGs on disk, and zero internal symbol hooks or PDB downloads. (Installed font names are cached in Windhawk's mod storage for the font dropdowns.)
 - **Event-Driven Updates**: Renders on startup and sleeps on a DST-aware waitable timer (`TzSpecificLocalTimeToSystemTime`) until local `00:00:02`. Refreshes on resume from sleep/hibernation, clock/timezone changes, display changes, Windows dark/light theme switches (in `auto` mode), and live settings updates.
 - **DST-Safe Calendar Math**: Uses proleptic Gregorian civil day arithmetic with strict ISO date validation (including leap years) and caps ranges at 3,660 days (10 years).
 - **Material 3 Expressive Captions**:
@@ -100,7 +100,7 @@ By **Aman Bele** ([@onenonlyaman](https://github.com/onenonlyaman)) · MIT Licen
   -I"C:\Program Files\Windhawk\Compiler\include" `
   "mods\dot-reminder-wallpaper.wh.cpp" `
   -o "$env:TEMP\dot_reminder_wallpaper_check.dll" `
-  -ld2d1 -ldwrite -lwindowscodecs -ld3d11 -ldxgi -ldcomp -lole32 -luuid -luser32 -ladvapi32
+  -ld2d1 -ldwrite -lwindowscodecs -ld3d11 -ldcomp -lole32 -luuid -luser32 -ladvapi32
 ```
 
 ## License
