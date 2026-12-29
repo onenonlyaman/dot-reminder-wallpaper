@@ -1,0 +1,11 @@
+*.dll
+*.exe
+*.obj
+*.o
+*.tmp
+*.log
+build/
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
