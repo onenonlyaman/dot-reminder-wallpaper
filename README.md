@@ -100,7 +100,7 @@ By **Aman Bele** ([@onenonlyaman](https://github.com/onenonlyaman)) · MIT Licen
   -I"C:\Program Files\Windhawk\Compiler\include" `
   "mods\dot-reminder-wallpaper.wh.cpp" `
   -o "$env:TEMP\dot_reminder_wallpaper_check.dll" `
-  -ld2d1 -ldwrite -lwindowscodecs -lole32 -luuid -lgdi32 -luser32 -ladvapi32
+  -ld2d1 -ldwrite -lwindowscodecs -ld3d11 -ldxgi -ldcomp -lole32 -luuid -luser32 -ladvapi32
 ```
 
 ## License
