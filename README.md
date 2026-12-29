@@ -1,6 +1,6 @@
 # Dot Reminder Wallpaper
 
-A lightweight, fully offline [Windhawk](https://windhawk.net/) mod for Windows that generates minimalist daily dot-grid countdown wallpapers with **Material 3 Expressive** captions, crisp Direct2D vector icons, tonal color containers, and native multi-monitor resolution rendering.
+A lightweight, fully offline, non-persistent [Windhawk](https://windhawk.net/) mod for Windows that draws a minimalist daily dot-grid countdown directly behind your desktop icons, with **Material 3 Expressive** captions, crisp Direct2D vector icons, tonal color containers, and native multi-monitor resolution rendering.
 
 By **Aman Bele** ([@onenonlyaman](https://github.com/onenonlyaman)) · MIT License
 
@@ -24,26 +24,24 @@ By **Aman Bele** ([@onenonlyaman](https://github.com/onenonlyaman)) · MIT Licen
 
 ## Features
 
-- **100% Offline & Zero Dependencies**: Renders PNGs locally with native Windows Direct2D, DirectWrite, and WIC APIs. No network requests, no bundled images, and no internal Windows symbol hooks or PDB downloads.
-- **Minimal Footprint**: Runs inside the primary `explorer.exe` shell process only (secondary folder windows exit immediately). Sleeps on a kernel waitable timer until local `00:00:02` and deduplicates renders using a cache key.
-- **Event-Driven Updates**: Refreshes automatically on startup, daily at midnight, on resume from sleep/hibernation, on system clock/timezone changes, on display resolution changes, on Windows dark/light theme changes (in `auto` mode), and on live Windhawk settings saves.
-- **DST-Safe Calendar Math**: Uses proleptic Gregorian civil day arithmetic with strict ISO date validation (including leap years).
-- **Per-Monitor Native Resolution**: Queries connected displays via `IDesktopWallpaper`, renders an exact native-pixel PNG per monitor, writes atomically via ping-pong filenames inside `Wh_GetModStoragePath()`, and applies with `DWPOS_FILL` (`SystemParametersInfoW` fallback included).
-- **Original Wallpaper Restoration**: Saves per-monitor original wallpaper paths and position on first run and restores them when disabled/uninstalled (`restoreOnDisable`, skipped during OS shutdown/logoff).
+- **Non-Persistent Desktop Overlay**: Draws onto a click-through child window inside `WorkerW` behind the desktop icons. Never touches your Windows wallpaper, fit mode, slideshow, or Spotlight—disappears immediately when disabled, uninstalled, or when Explorer exits.
+- **100% Offline & Zero Disk Writes**: Renders per-monitor native-resolution bitmaps in memory via Direct2D, DirectWrite, and WIC, with zero network calls, zero PNG writes to disk, and zero internal symbol hooks or PDB downloads.
+- **Event-Driven Updates**: Renders on startup and sleeps on a DST-aware waitable timer (`TzSpecificLocalTimeToSystemTime`) until local `00:00:02`. Refreshes on resume from sleep/hibernation, clock/timezone changes, display changes, Windows dark/light theme switches (in `auto` mode), and live settings updates.
+- **DST-Safe Calendar Math**: Uses proleptic Gregorian civil day arithmetic with strict ISO date validation (including leap years) and caps ranges at 3,660 days (10 years).
 - **Material 3 Expressive Captions**:
   - **Expressive Pills**: Tonal capsule chips with `sparkle` title badge, accent-tinted `primaryContainer` countdown pill (`clock` / `check-circle`), progress chip with inline circular arc ring + tabular `%` + `elapsed/total`, and target-date pill (`calendar`).
   - **Expressive Banner**: Elevated rounded surface card with accent icon badge, heading, date-range subtitle, large tabular countdown, and linear rounded progress bar.
   - **Editorial**: Borderless display typography with tight tracking, uppercase metadata, inline vector icons, and mini progress ring.
-  - **Classic**: Fully customizable `captionFormat` placeholder template with tabular lining figures (`tnum`) and character spacing.
-- **Dynamic Font Pairing**: Populates `captionDisplayFontFamily` and `captionFontFamily` dynamically from installed system fonts via DirectWrite (`$dynamicSelect` on Windhawk 2.0+).
+  - **Classic**: Customizable `captionFormat` placeholder template with tabular lining figures (`tnum`) and character spacing.
+- **Dynamic Font Pairing**: Populates `captionDisplayFontFamily` and `captionFontFamily` dynamically from installed system fonts via DirectWrite (`#! $dynamicSelect: true`, compatible with Windhawk 1.x and 2.0+). Skips storage writes when the installed font list is unchanged.
 
 ---
 
 ## Date Defaults
 
-- When `startDate` is blank, it defaults to next New Year (`(currentYear + 1)-01-01`).
-- When `targetDate` is blank, it defaults to `12-31` of the start year.
-- When `targetDate` is explicitly set earlier than next New Year and `startDate` is blank, `startDate` resolves to `01-01` of `targetDate`'s year.
+- Blank `startDate` defaults to January 1 of the current year (or January 1 of `targetDate`'s year when `targetDate` is explicitly set).
+- Blank `targetDate` defaults to December 31 of the start year.
+- Date ranges are capped at 3,660 days (10 years).
 
 ---
 
@@ -51,10 +49,10 @@ By **Aman Bele** ([@onenonlyaman](https://github.com/onenonlyaman)) · MIT Licen
 
 | Setting | Default | Description |
 |---|---|---|
-| `targetDate` | `""` | Target date (`YYYY-MM-DD`). Blank defaults to Dec 31 of the default start year. |
-| `startDate` | `""` | Optional start date (`YYYY-MM-DD`). Blank defaults to next New Year (or Jan 1 of target year if target is earlier). |
+| `targetDate` | `""` | Target date (`YYYY-MM-DD`). Blank defaults to Dec 31 of the start year. |
+| `startDate` | `""` | Optional start date (`YYYY-MM-DD`). Blank defaults to Jan 1 of the current year (or target year when `targetDate` is explicitly set). |
 | `title` | `""` | Optional title shown in captions and available as `{title}` in Classic mode. |
-| `themeMode` | `auto` | `auto` (follow Windows app theme), `dark`, or `light`. |
+| `themeMode` | `auto` | `auto` (follow Windows mode via `SystemUsesLightTheme`), `dark`, or `light`. |
 | `fillMode` | `elapsed` | `elapsed` (elapsed filled, remaining dim) or `remaining` (remaining filled, elapsed dim). |
 | `horizontalAlign` | `center` | `center`, `left`, or `right` (caption aligns flush to outer dot edges). |
 | `showCaption` | `true` | Toggle caption rendering. |
@@ -63,8 +61,8 @@ By **Aman Bele** ([@onenonlyaman](https://github.com/onenonlyaman)) · MIT Licen
 | `captionCornerStyle` | `pill` | `pill`, `rounded`, or `subtle`. |
 | `showCaptionIcons` | `true` | Toggle native rounded Direct2D vector icons. |
 | `showProgressVisual` | `true` | Toggle circular progress ring / linear rounded progress bar. |
-| `captionDisplayFontFamily` | `""` | Preinstalled font for titles and hero numerals (`$dynamicSelect`). Blank auto-selects `Segoe UI Variable Display` or `captionFontFamily`. |
-| `captionFontFamily` | `"Segoe UI Variable Text"` | Preinstalled font for labels, dates, and Classic captions (`$dynamicSelect`). |
+| `captionDisplayFontFamily` | `""` | Preinstalled font for titles and hero numerals. Blank auto-selects `Segoe UI Variable Display` or `captionFontFamily`. |
+| `captionFontFamily` | `"Segoe UI Variable Text"` | Preinstalled font for labels, dates, and Classic captions. |
 | `captionEmphasisWeight` | `extrabold` | `medium`, `semibold`, `bold`, `extrabold`, or `black`. |
 | `captionFontWeight` | `medium` | `light`, `regular`, `medium`, `semibold`, or `bold`. |
 | `captionFontSize` | `0` | Base size in pixels (`0` scales automatically with monitor height). |
@@ -74,8 +72,7 @@ By **Aman Bele** ([@onenonlyaman](https://github.com/onenonlyaman)) · MIT Licen
 | `gridColumns` | `0` | `0` for aspect-ratio-aware auto layout, or positive integer to fix columns. |
 | `dotScale` | `100` | Overall grid scale percentage (`50`–`150`). |
 | `showTodayHalo` | `true` | Toggle subtle translucent halo ring around today's dot. |
-| `restoreOnDisable` | `true` | Restore previously active wallpaper when disabled/uninstalled. |
-| `backgroundColor` | `""` | Optional `#RRGGBB` background override. |
+| `backgroundColor` | `""` | Optional `#RRGGBB` overlay background override. |
 | `filledDotColor` | `""` | Optional `#RRGGBB` primary dot override. |
 | `dimDotColor` | `""` | Optional `#RRGGBB` dim dot override. |
 | `todayColor` | `""` | Optional `#RRGGBB` today dot & M3 tonal accent seed override. |
